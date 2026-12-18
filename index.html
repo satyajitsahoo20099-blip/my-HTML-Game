@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Match — Nebula Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Memory Match — Nebula Edition
+   Design tokens
+   ========================================================= */
+:root {
+  --bg-deep: #150c2e;
+  --bg-deep-2: #1f1240;
+  --accent-a: #8b5cf6;
+  --accent-b: #ec4899;
+  --accent-gold: #fbbf24;
+  --accent-teal: #2dd4bf;
+
+  --text-main: #f4f1fb;
+  --text-dim: #b7aed6;
+
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 20px 60px rgba(10, 4, 30, 0.55);
+
+  --card-back-a: #6d28d9;
+  --card-back-b: #db2777;
+  --card-face: #241a45;
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
+
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+:root[data-mode="light"] {
+  --bg-deep: #eef0ff;
+  --bg-deep-2: #fbe9f6;
+  --text-main: #2a1f4d;
+  --text-dim: #675d91;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(90, 60, 160, 0.14);
+  --glass-shadow: 0 20px 50px rgba(120, 90, 200, 0.22);
+  --card-face: #ffffff;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background: radial-gradient(ellipse at top, var(--bg-deep-2), var(--bg-deep) 65%);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Background ambience ---------- */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.45;
+}
+.orb-a { width: 380px; height: 380px; background: var(--accent-a); top: -120px; left: -80px; animation: float-a 18s ease-in-out infinite; }
+.orb-b { width: 320px; height: 320px; background: var(--accent-b); bottom: -100px; right: -60px; animation: float-b 22s ease-in-out infinite; }
+.orb-c { width: 260px; height: 260px; background: var(--accent-teal); top: 40%; left: 60%; animation: float-c 26s ease-in-out infinite; }
+
+@keyframes float-a { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px, 50px); } }
+@keyframes float-b { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-50px, -40px); } }
+@keyframes float-c { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px, 40px) scale(1.1); } }
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 14px 40px;
+}
+
+/* ---------- Glass panel ---------- */
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---------- Screens ---------- */
+.screen { display: none; width: 100%; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* ================= START SCREEN ================= */
+.start-panel {
+  width: 100%;
+  max-width: 560px;
+  padding: 32px 28px 28px;
+  margin-top: 16px;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  margin: 0 0 4px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.logo span {
+  background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  text-align: center;
+  color: var(--text-dim);
+  margin: 0 0 22px;
+  font-size: 0.98rem;
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+}
+
+.text-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+:root[data-mode="light"] .text-input { background: rgba(255,255,255,0.8); }
+.text-input:focus { border-color: var(--accent-a); box-shadow: 0 0 0 3px rgba(139,92,246,0.25); }
+.text-input::placeholder { color: var(--text-dim); }
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.theme-btn .theme-emoji { font-size: 1.5rem; }
+.theme-btn:hover { transform: translateY(-2px); }
+.theme-btn.selected {
+  border-color: var(--accent-a);
+  background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(236,72,153,0.25));
+  box-shadow: 0 0 0 2px rgba(139,92,246,0.4);
+}
+
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.diff-btn {
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  font-family: var(--font-body);
+}
+.diff-btn:hover { transform: translateY(-2px); }
+.diff-name { font-weight: 800; font-size: 0.95rem; }
+.diff-meta { font-size: 0.75rem; color: var(--text-dim); }
+.diff-btn.selected {
+  border-color: var(--accent-gold);
+  background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(236,72,153,0.18));
+  box-shadow: 0 0 0 2px rgba(251,191,36,0.35);
+}
+
+.start-toggles {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pill-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.pill-toggle[aria-pressed="true"] {
+  border-color: var(--accent-teal);
+  background: rgba(45, 212, 191, 0.16);
+}
+
+.start-error {
+  color: #f87171;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 14px 0 0;
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  color: #fff;
+  box-shadow: 0 10px 25px rgba(139,92,246,0.4);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  color: var(--text-main);
+  border: 1.5px solid var(--glass-border);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.14); }
+
+.btn-play {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  font-size: 1.1rem;
+  letter-spacing: 0.3px;
+}
+
+.best-scores-preview { margin-top: 22px; }
+.best-scores-title { font-size: 0.82rem; font-weight: 700; color: var(--text-dim); }
+.best-scores-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+.best-score-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.05);
+}
+.best-score-empty { font-size: 0.8rem; color: var(--text-dim); }
+
+/* ================= GAME SCREEN ================= */
+#screen-game { max-width: 1000px; width: 100%; gap: 16px; }
+
+.hud { width: 100%; padding: 14px 16px; margin-bottom: 4px; }
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.hud-player { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+.hud-actions { display: flex; gap: 6px; }
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text-main);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+
+.hud-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+}
+.stat-chip {
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-sm);
+  padding: 7px 8px;
+  text-align: center;
+}
+.stat-label { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 700; }
+.stat-value { display: block; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+.stat-chip-best .stat-value { color: var(--accent-gold); }
+
+/* ---------- Board ---------- */
+.board-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.game-board {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  perspective: 1000px;
+}
+.game-board[data-difficulty="level1"]  { grid-template-columns: repeat(2, 1fr); max-width: 260px; }
+.game-board[data-difficulty="level2"]  { grid-template-columns: repeat(2, 1fr); max-width: 260px; }
+.game-board[data-difficulty="level3"]  { grid-template-columns: repeat(3, 1fr); max-width: 380px; }
+.game-board[data-difficulty="level4"]  { grid-template-columns: repeat(4, 1fr); }
+.game-board[data-difficulty="level5"]  { grid-template-columns: repeat(4, 1fr); }
+.game-board[data-difficulty="level6"]  { grid-template-columns: repeat(4, 1fr); }
+.game-board[data-difficulty="level7"]  { grid-template-columns: repeat(5, 1fr); }
+.game-board[data-difficulty="level8"]  { grid-template-columns: repeat(6, 1fr); }
+.game-board[data-difficulty="level9"]  { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.game-board[data-difficulty="level10"] { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+
+.card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+}
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(.4,.2,.2,1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card.matched .card-inner { transform: rotateY(180deg); }
+.card.matched { cursor: default; animation: pop 0.4s ease; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  backface-visibility: hidden;
+  font-size: clamp(1.1rem, 4vw, 2.1rem);
+}
+.card-front {
+  background: linear-gradient(135deg, var(--card-back-a), var(--card-back-b));
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.15);
+}
+.card-front::after { content: "?"; opacity: 0.85; }
+.card-back {
+  background: var(--card-face);
+  color: var(--text-main);
+  transform: rotateY(180deg);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  border: 2px solid transparent;
+}
+.card.matched .card-back { border-color: var(--accent-teal); box-shadow: 0 0 16px rgba(45,212,191,0.5); }
+
+.card.shake .card-inner { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0) rotateY(180deg); }
+  25% { transform: translateX(-6px) rotateY(180deg); }
+  75% { transform: translateX(6px) rotateY(180deg); }
+}
+
+.game-footer-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.game-footer-actions .btn { padding: 10px 18px; font-size: 0.9rem; }
+
+/* ================= OVERLAYS ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 4, 25, 0.6);
+  backdrop-filter: blur(4px);
+  padding: 20px;
+}
+.overlay-panel {
+  width: 100%;
+  max-width: 420px;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 30px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+.overlay[hidden] { display: none !important; }
+.overlay-panel h2 { font-family: var(--font-display); margin: 0 0 4px; }
+.overlay-panel .btn { padding: 12px; margin-top: 6px; }
+
+#confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.win-badge { font-size: 3rem; }
+.win-subtitle { color: var(--text-dim); margin: 0 0 6px; }
+.win-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 6px 0;
+}
+.win-stat {
+  background: rgba(255,255,255,0.06);
+  border-radius: var(--radius-sm);
+  padding: 10px 6px;
+}
+.win-stat-label { display: block; font-size: 0.7rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
+.win-stat-value { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin-top: 2px; }
+.win-best-note { color: var(--accent-gold); font-weight: 700; font-size: 0.85rem; }
+.win-actions { display: flex; gap: 10px; margin-top: 4px; }
+.win-actions .btn { flex: 1; }
+
+/* ================= Responsive ================= */
+@media (max-width: 520px) {
+  .theme-grid { grid-template-columns: repeat(3, 1fr); }
+  .hud-stats { grid-template-columns: repeat(3, 1fr); }
+  .game-board[data-difficulty="level9"], .game-board[data-difficulty="level10"] { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .card-inner, .btn, .card.matched { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Floating background orbs for the nebula atmosphere -->
+<div class="bg-orbs" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+</div>
+
+<div class="app-shell">
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="screen-start" class="screen active">
+    <div class="glass-panel start-panel">
+      <h1 class="logo">Memory <span>Match</span></h1>
+      <p class="tagline">Flip. Find. Focus. How fast can you clear the board?</p>
+
+      <label class="field-label" for="player-name">Player name</label>
+      <input id="player-name" class="text-input" type="text" maxlength="18" placeholder="Enter your name" autocomplete="off">
+
+      <div class="field-label">Choose a theme</div>
+      <div id="theme-grid" class="theme-grid"><!-- themes injected by JS --></div>
+
+      <div class="field-label">Choose a level</div>
+      <div id="difficulty-grid" class="difficulty-grid"><!-- levels injected by JS --></div>
+
+      <div class="start-toggles">
+        <button id="sound-toggle" class="pill-toggle" type="button" aria-pressed="true">
+          <span class="icon">🔊</span><span class="label">Sound on</span>
+        </button>
+        <button id="theme-mode-toggle" class="pill-toggle" type="button" aria-pressed="false">
+          <span class="icon">🌙</span><span class="label">Dark mode</span>
+        </button>
+      </div>
+
+      <p id="start-error" class="start-error" hidden>Pick a theme and a difficulty to continue.</p>
+
+      <button id="play-now-btn" class="btn btn-primary btn-play">Play Now</button>
+
+      <div class="best-scores-preview">
+        <span class="best-scores-title">Best scores</span>
+        <div id="best-scores-list" class="best-scores-list"><!-- injected by JS --></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="screen-game" class="screen">
+    <header class="hud glass-panel">
+      <div class="hud-top">
+        <button id="menu-btn" class="icon-btn" title="Back to menu" aria-label="Back to menu">☰</button>
+        <div class="hud-player"><span id="hud-player-name">Player</span></div>
+        <div class="hud-actions">
+          <button id="sound-toggle-game" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+          <button id="theme-mode-toggle-game" class="icon-btn" title="Toggle light/dark" aria-label="Toggle light/dark">🌙</button>
+          <button id="pause-btn" class="icon-btn" title="Pause" aria-label="Pause game">⏸️</button>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-chip">
+          <span class="stat-label">Score</span>
+          <span id="stat-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Time</span>
+          <span id="stat-time" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Moves</span>
+          <span id="stat-moves" class="stat-value">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Matches</span>
+          <span id="stat-matches" class="stat-value">0/8</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Accuracy</span>
+          <span id="stat-accuracy" class="stat-value">100%</span>
+        </div>
+        <div class="stat-chip stat-chip-best">
+          <span class="stat-label">Best</span>
+          <span id="stat-best" class="stat-value">—</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="board-wrap">
+      <div id="game-board" class="game-board" data-difficulty="level4"><!-- cards injected by JS --></div>
+    </main>
+
+    <div class="game-footer-actions">
+      <button id="restart-btn" class="btn btn-ghost">↻ Restart</button>
+      <button id="change-settings-btn" class="btn btn-ghost">⚙ Change setup</button>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE OVERLAY ============ -->
+  <div id="pause-overlay" class="overlay" hidden>
+    <div class="glass-panel overlay-panel">
+      <h2>Paused</h2>
+      <p>Take a breath. Your board is safe.</p>
+      <button id="resume-btn" class="btn btn-primary">▶ Resume</button>
+      <button id="pause-restart-btn" class="btn btn-ghost">↻ Restart</button>
+      <button id="pause-menu-btn" class="btn btn-ghost">☰ Main menu</button>
+    </div>
+  </div>
+
+  <!-- ============ WIN OVERLAY ============ -->
+  <div id="win-overlay" class="overlay" hidden>
+    <canvas id="confetti-canvas"></canvas>
+    <div class="glass-panel overlay-panel win-panel">
+      <div class="win-badge">🏆</div>
+      <h2>Congratulations, <span id="win-player-name">Player</span>!</h2>
+      <p class="win-subtitle">You matched every pair.</p>
+      <div class="win-stats">
+        <div class="win-stat"><span class="win-stat-label">Final score</span><span id="win-score" class="win-stat-value">0</span></div>
+        <div class="win-stat"><span class="win-stat-label">Time</span><span id="win-time" class="win-stat-value">00:00</span></div>
+        <div class="win-stat"><span class="win-stat-label">Moves</span><span id="win-moves" class="win-stat-value">0</span></div>
+        <div class="win-stat"><span class="win-stat-label">Accuracy</span><span id="win-accuracy" class="win-stat-value">100%</span></div>
+      </div>
+      <p id="win-best-note" class="win-best-note" hidden>🌟 New best score for this setup!</p>
+      <div class="win-actions">
+        <button id="play-again-btn" class="btn btn-primary">Play Again</button>
+        <button id="change-theme-btn" class="btn btn-ghost">Change Theme</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   Memory Match — Nebula Edition
+   Vanilla JS game engine
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. STATIC DATA: themes & difficulties
+   --------------------------------------------------------- */
+
+// Each theme provides 32 unique emoji so every difficulty
+// (up to Expert's 32 pairs) can draw from the same pool.
+const THEMES = {
+  animals: { label: 'Animals', icon: '🐼', symbols: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱'] },
+  emojis: { label: 'Emojis', icon: '😀', symbols: ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','😐'] },
+  fruits: { label: 'Fruits', icon: '🍎', symbols: ['🍎','🍏','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🍅','🥑','🥝','🫒','🍆','🥔','🥕','🌽','🌶️','🫑','🥒','🥬','🥦','🧄','🧅','🍄'] },
+  cars: { label: 'Cars', icon: '🏎️', symbols: ['🏎️','🚗','🚕','🚙','🚌','🚎','🏍️','🛵','🚲','🛴','🚓','🚑','🚒','🚐','🚚','🚛','🚜','🛻','🚔','🚍','🚘','🛺','🚃','🚋','🚞','🚝','🚄','🚅','🚈','🚂','✈️','🚀'] },
+  space: { label: 'Space', icon: '🚀', symbols: ['🚀','🛸','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','⭐','🌟','✨','☄️','🌠','🌌','🪐','🌍','🌎','🌏','☀️','🔭','🧑‍🚀','👽','👾','🛰️','💫','🌚','🌝','🌛','🌜'] },
+  nature: { label: 'Nature', icon: '🌳', symbols: ['🌳','🌲','🌴','🌵','🌿','☘️','🍀','🎍','🎋','🍃','🍂','🍁','🌾','💐','🌷','🌹','🥀','🌺','🌸','🌼','🌻','🌞','☁️','⛅','🌧️','⛈️','🌈','🌦️','🌤️','🌪️','🌫️','🍄'] },
+  food: { label: 'Food', icon: '🍕', symbols: ['🍕','🍔','🍟','🌭','🥪','🌮','🌯','🫔','🥙','🧆','🥚','🍳','🥞','🧇','🥓','🍗','🍖','🌽','🍚','🍜','🍝','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍘','🥠','🍢','🍡'] },
+  sports: { label: 'Sports', icon: '⚽', symbols: ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🥅','⛳','🪁','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️'] },
+  sea: { label: 'Sea Animals', icon: '🐬', symbols: ['🐬','🐳','🐋','🦈','🐟','🐠','🐡','🦀','🦞','🦐','🦑','🐙','🪼','🐚','🪸','🦪','🐢','🦭','🐧','🦦','🦩','🌊','🫧','🦓','🐊','🦫','🦔','🐾','🪺','🐌','🐍','🦋'] },
+  tech: { label: 'Technology', icon: '💻', symbols: ['💻','🖥️','⌨️','🖱️','🖨️','📱','☎️','📞','📟','📠','🔋','🔌','💾','💿','📀','🎥','📷','📸','📹','📼','🔍','🔦','💡','🕹️','🎮','📡','🛰️','⚙️','🔧','🔨','🛠️','🧮'] },
+  fantasy: { label: 'Fantasy', icon: '🐉', symbols: ['🐉','🐲','🧙','🧙‍♀️','🧝','🧝‍♀️','🧛','🧛‍♀️','🧟','🧟‍♀️','🦄','🧚','🧚‍♀️','🔮','💍','👑','⚔️','🛡️','🏰','🗡️','🪄','🌟','🔥','❄️','🌙','👹','👺','👻','💀','☠️','🧞','🧞‍♀️'] },
+  cartoon: { label: 'Cartoon Characters', icon: '🎨', symbols: ['🎨','🖌️','🖍️','✏️','🎭','🥳','🤡','👻','👽','🤖','👾','🧙‍♂️','🧛‍♂️','🧟‍♂️','🦸','🦸‍♀️','🦹','🦹‍♀️','🧞','🧜','🧜‍♀️','🧚‍♂️','👼','🥷','🤠','🥸','😎','🤓','🧐','🥺','😤','🫡'] }
+};
+
+const THEME_ORDER = ['animals','emojis','fruits','cars','space','nature','food','sports','sea','tech','fantasy','cartoon'];
+
+const DIFFICULTIES = {
+  level1:  { label: 'Level 1',  cols: 2, rows: 3, pairs: 3 },
+  level2:  { label: 'Level 2',  cols: 2, rows: 4, pairs: 4 },
+  level3:  { label: 'Level 3',  cols: 3, rows: 4, pairs: 6 },
+  level4:  { label: 'Level 4',  cols: 4, rows: 4, pairs: 8 },
+  level5:  { label: 'Level 5',  cols: 4, rows: 5, pairs: 10 },
+  level6:  { label: 'Level 6',  cols: 4, rows: 6, pairs: 12 },
+  level7:  { label: 'Level 7',  cols: 5, rows: 6, pairs: 15 },
+  level8:  { label: 'Level 8',  cols: 6, rows: 6, pairs: 18 },
+  level9:  { label: 'Level 9',  cols: 6, rows: 8, pairs: 24 },
+  level10: { label: 'Level 10', cols: 8, rows: 8, pairs: 32 }
+};
+const LEVEL_ORDER = ['level1','level2','level3','level4','level5','level6','level7','level8','level9','level10'];
+
+const MISMATCH_DELAY_MS = 900;
+const BEST_SCORES_KEY = 'memoryMatch.bestScores.v1';
+
+/* ---------------------------------------------------------
+   2. STATE
+   --------------------------------------------------------- */
+
+const state = {
+  playerName: 'Player',
+  themeKey: null,
+  difficultyKey: null,
+  soundOn: true,
+  darkMode: true,
+
+  deck: [],            // array of {id, symbol, matched}
+  flippedIndices: [],   // currently face-up, unmatched card indices (max 2)
+  matchesFound: 0,
+  totalPairs: 0,
+  moves: 0,
+  correctPairs: 0,      // moves that resulted in a match (for accuracy)
+  score: 0,
+  seconds: 0,
+  timerHandle: null,
+  paused: false,
+  inputLocked: false,
+  gameOver: false
+};
+
+/* ---------------------------------------------------------
+   3. DOM REFERENCES
+   --------------------------------------------------------- */
+
+const el = {
+  screenStart: document.getElementById('screen-start'),
+  screenGame: document.getElementById('screen-game'),
+
+  playerNameInput: document.getElementById('player-name'),
+  themeGrid: document.getElementById('theme-grid'),
+  difficultyGrid: document.getElementById('difficulty-grid'),
+  soundToggle: document.getElementById('sound-toggle'),
+  themeModeToggle: document.getElementById('theme-mode-toggle'),
+  startError: document.getElementById('start-error'),
+  playNowBtn: document.getElementById('play-now-btn'),
+  bestScoresList: document.getElementById('best-scores-list'),
+
+  hudPlayerName: document.getElementById('hud-player-name'),
+  soundToggleGame: document.getElementById('sound-toggle-game'),
+  themeModeToggleGame: document.getElementById('theme-mode-toggle-game'),
+  pauseBtn: document.getElementById('pause-btn'),
+  menuBtn: document.getElementById('menu-btn'),
+
+  statScore: document.getElementById('stat-score'),
+  statTime: document.getElementById('stat-time'),
+  statMoves: document.getElementById('stat-moves'),
+  statMatches: document.getElementById('stat-matches'),
+  statAccuracy: document.getElementById('stat-accuracy'),
+  statBest: document.getElementById('stat-best'),
+
+  gameBoard: document.getElementById('game-board'),
+  restartBtn: document.getElementById('restart-btn'),
+  changeSettingsBtn: document.getElementById('change-settings-btn'),
+
+  pauseOverlay: document.getElementById('pause-overlay'),
+  resumeBtn: document.getElementById('resume-btn'),
+  pauseRestartBtn: document.getElementById('pause-restart-btn'),
+  pauseMenuBtn: document.getElementById('pause-menu-btn'),
+
+  winOverlay: document.getElementById('win-overlay'),
+  winPlayerName: document.getElementById('win-player-name'),
+  winScore: document.getElementById('win-score'),
+  winTime: document.getElementById('win-time'),
+  winMoves: document.getElementById('win-moves'),
+  winAccuracy: document.getElementById('win-accuracy'),
+  winBestNote: document.getElementById('win-best-note'),
+  playAgainBtn: document.getElementById('play-again-btn'),
+  changeThemeBtn: document.getElementById('change-theme-btn'),
+  confettiCanvas: document.getElementById('confetti-canvas')
+};
+
+/* ---------------------------------------------------------
+   4. AUDIO (tiny synthesized beeps — no external files/APIs)
+   --------------------------------------------------------- */
+
+let audioCtx = null;
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, durationMs, type = 'sine', gainValue = 0.08) {
+  if (!state.soundOn) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = gainValue;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(gainValue, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
+  osc.start(now);
+  osc.stop(now + durationMs / 1000);
+}
+
+const sfx = {
+  flip: () => playTone(420, 110, 'triangle', 0.05),
+  match: () => { playTone(660, 120, 'sine', 0.07); setTimeout(() => playTone(880, 150, 'sine', 0.07), 90); },
+  mismatch: () => playTone(180, 220, 'sawtooth', 0.05),
+  win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 220, 'sine', 0.07), i * 140)); },
+  click: () => playTone(500, 70, 'triangle', 0.04)
+};
+
+/* ---------------------------------------------------------
+   5. BEST SCORES (localStorage)
+   --------------------------------------------------------- */
+
+function loadBestScores() {
+  try {
+    const raw = localStorage.getItem(BEST_SCORES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveBestScores(data) {
+  try { localStorage.setItem(BEST_SCORES_KEY, JSON.stringify(data)); } catch (e) { /* storage unavailable: ignore */ }
+}
+
+function bestScoreKey(difficultyKey) { return difficultyKey; }
+
+function getBestScore(difficultyKey) {
+  const all = loadBestScores();
+  return all[bestScoreKey(difficultyKey)] || null;
+}
+
+// Returns true if this is a new best.
+function maybeSaveBestScore(difficultyKey, score) {
+  const all = loadBestScores();
+  const key = bestScoreKey(difficultyKey);
+  const current = all[key];
+  if (!current || score > current) {
+    all[key] = score;
+    saveBestScores(all);
+    return true;
+  }
+  return false;
+}
+
+function renderBestScoresPreview() {
+  const all = loadBestScores();
+  const entries = Object.keys(DIFFICULTIES)
+    .filter(k => all[k] !== undefined)
+    .map(k => ({ label: DIFFICULTIES[k].label, score: all[k] }));
+
+  if (entries.length === 0) {
+    el.bestScoresList.innerHTML = '<div class="best-score-empty">No scores yet — play a round!</div>';
+    return;
+  }
+  el.bestScoresList.innerHTML = entries.map(e =>
+    `<div class="best-score-row"><span>${e.label}</span><span>${e.score}</span></div>`
+  ).join('');
+}
+
+/* ---------------------------------------------------------
+   6. START SCREEN SETUP
+   --------------------------------------------------------- */
+
+function buildThemeGrid() {
+  el.themeGrid.innerHTML = THEME_ORDER.map(key => {
+    const t = THEMES[key];
+    return `<button type="button" class="theme-btn" data-theme="${key}">
+      <span class="theme-emoji">${t.icon}</span>
+      <span>${t.label}</span>
+    </button>`;
+  }).join('');
+
+  el.themeGrid.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      el.themeGrid.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.themeKey = btn.dataset.theme;
+      el.startError.hidden = true;
+    });
+  });
+}
+
+function buildDifficultyGrid() {
+  el.difficultyGrid.innerHTML = LEVEL_ORDER.map(key => {
+    const d = DIFFICULTIES[key];
+    return `<button type="button" class="diff-btn" data-difficulty="${key}">
+      <span class="diff-name">${d.label}</span>
+      <span class="diff-meta">${d.cols}×${d.rows} · ${d.pairs} pairs</span>
+    </button>`;
+  }).join('');
+
+  el.difficultyGrid.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      el.difficultyGrid.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.difficultyKey = btn.dataset.difficulty;
+      el.startError.hidden = true;
+    });
+  });
+}
+
+function applyMode() {
+  document.documentElement.setAttribute('data-mode', state.darkMode ? 'dark' : 'light');
+  const icon = state.darkMode ? '🌙' : '☀️';
+  const label = state.darkMode ? 'Dark mode' : 'Light mode';
+  [el.themeModeToggle, el.themeModeToggleGame].forEach(btn => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(state.darkMode));
+  });
+  const iconSpan = el.themeModeToggle.querySelector('.icon');
+  const labelSpan = el.themeModeToggle.querySelector('.label');
+  if (iconSpan) iconSpan.textContent = icon;
+  if (labelSpan) labelSpan.textContent = label;
+  el.themeModeToggleGame.textContent = icon;
+}
+
+function applySoundUI() {
+  const icon = state.soundOn ? '🔊' : '🔇';
+  const label = state.soundOn ? 'Sound on' : 'Sound off';
+  el.soundToggle.setAttribute('aria-pressed', String(state.soundOn));
+  const iconSpan = el.soundToggle.querySelector('.icon');
+  const labelSpan = el.soundToggle.querySelector('.label');
+  if (iconSpan) iconSpan.textContent = icon;
+  if (labelSpan) labelSpan.textContent = label;
+  el.soundToggleGame.textContent = icon;
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  applySoundUI();
+  if (state.soundOn) sfx.click();
+}
+
+function toggleMode() {
+  state.darkMode = !state.darkMode;
+  applyMode();
+}
+
+/* ---------------------------------------------------------
+   7. SCREEN NAVIGATION
+   --------------------------------------------------------- */
+
+function showScreen(name) {
+  el.screenStart.classList.toggle('active', name === 'start');
+  el.screenGame.classList.toggle('active', name === 'game');
+}
+
+function goToStartScreen() {
+  stopTimer();
+  showScreen('start');
+  renderBestScoresPreview();
+}
+
+/* ---------------------------------------------------------
+   8. GAME SETUP / DECK BUILDING
+   --------------------------------------------------------- */
+
+function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildDeck(themeKey, difficultyKey) {
+  const theme = THEMES[themeKey];
+  const diff = DIFFICULTIES[difficultyKey];
+  const symbols = theme.symbols.slice(0, diff.pairs);
+  const pairSymbols = symbols.concat(symbols); // two of each
+  const shuffled = shuffle(pairSymbols);
+  return shuffled.map((symbol, index) => ({
+    id: index,
+    symbol,
+    matched: false
+  }));
+}
+
+function startGame() {
+  if (!state.themeKey || !state.difficultyKey) {
+    el.startError.hidden = false;
+    return;
+  }
+  state.playerName = (el.playerNameInput.value || '').trim() || 'Player';
+  el.hudPlayerName.textContent = state.playerName;
+
+  const diff = DIFFICULTIES[state.difficultyKey];
+  state.deck = buildDeck(state.themeKey, state.difficultyKey);
+  state.totalPairs = diff.pairs;
+  state.matchesFound = 0;
+  state.moves = 0;
+  state.correctPairs = 0;
+  state.score = 0;
+  state.seconds = 0;
+  state.flippedIndices = [];
+  state.inputLocked = false;
+  state.paused = false;
+  state.gameOver = false;
+
+  el.gameBoard.dataset.difficulty = state.difficultyKey;
+  renderBoard();
+  updateHud();
+  showScreen('game');
+  startTimer();
+}
+
+function renderBoard() {
+  el.gameBoard.innerHTML = state.deck.map((card, i) => `
+    <div class="card" data-index="${i}">
+      <div class="card-inner">
+        <div class="card-face card-front"></div>
+        <div class="card-face card-back">${card.symbol}</div>
+      </div>
+    </div>
+  `).join('');
+
+  el.gameBoard.querySelectorAll('.card').forEach(cardEl => {
+    cardEl.addEventListener('click', onCardClick);
+  });
+}
+
+/* ---------------------------------------------------------
+   9. GAMEPLAY
+   --------------------------------------------------------- */
+
+function onCardClick(e) {
+  if (state.paused || state.gameOver || state.inputLocked) return;
+  const cardEl = e.currentTarget;
+  const index = Number(cardEl.dataset.index);
+  const card = state.deck[index];
+
+  if (card.matched) return;
+  if (state.flippedIndices.includes(index)) return;
+  if (state.flippedIndices.length >= 2) return;
+
+  flipCard(index);
+  sfx.flip();
+  state.flippedIndices.push(index);
+
+  if (state.flippedIndices.length === 2) {
+    state.moves += 1;
+    updateHud();
+    state.inputLocked = true;
+    const [a, b] = state.flippedIndices;
+    const cardA = state.deck[a];
+    const cardB = state.deck[b];
+
+    if (cardA.symbol === cardB.symbol) {
+      handleMatch(a, b);
+    } else {
+      setTimeout(() => handleMismatch(a, b), MISMATCH_DELAY_MS);
+    }
+  }
+}
+
+function flipCard(index) {
+  const cardEl = el.gameBoard.querySelector(`.card[data-index="${index}"]`);
+  if (cardEl) cardEl.classList.add('flipped');
+}
+
+function unflipCard(index) {
+  const cardEl = el.gameBoard.querySelector(`.card[data-index="${index}"]`);
+  if (cardEl) cardEl.classList.remove('flipped');
+}
+
+function handleMatch(a, b) {
+  state.deck[a].matched = true;
+  state.deck[b].matched = true;
+  state.matchesFound += 1;
+  state.correctPairs += 1;
+  state.score += computeMatchPoints();
+
+  [a, b].forEach(i => {
+    const cardEl = el.gameBoard.querySelector(`.card[data-index="${i}"]`);
+    if (cardEl) cardEl.classList.add('matched');
+  });
+
+  sfx.match();
+  state.flippedIndices = [];
+  state.inputLocked = false;
+  updateHud();
+
+  if (state.matchesFound >= state.totalPairs) {
+    finishGame();
+  }
+}
+
+function handleMismatch(a, b) {
+  [a, b].forEach(i => {
+    const cardEl = el.gameBoard.querySelector(`.card[data-index="${i}"]`);
+    if (cardEl) {
+      cardEl.classList.add('shake');
+      setTimeout(() => cardEl.classList.remove('shake'), 400);
+    }
+  });
+  sfx.mismatch();
+  setTimeout(() => {
+    unflipCard(a);
+    unflipCard(b);
+    state.flippedIndices = [];
+    state.inputLocked = false;
+  }, 120);
+}
+
+// Fewer seconds elapsed per match earns more points; floor keeps it positive.
+function computeMatchPoints() {
+  const base = 100;
+  const timePenalty = Math.min(60, Math.floor(state.seconds / 3));
+  return Math.max(20, base - timePenalty);
+}
+
+/* ---------------------------------------------------------
+   10. HUD / TIMER
+   --------------------------------------------------------- */
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+  const s = (totalSeconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function updateHud() {
+  el.statScore.textContent = state.score;
+  el.statTime.textContent = formatTime(state.seconds);
+  el.statMoves.textContent = state.moves;
+  el.statMatches.textContent = `${state.matchesFound}/${state.totalPairs}`;
+  const accuracy = state.moves === 0 ? 100 : Math.round((state.correctPairs / state.moves) * 100);
+  el.statAccuracy.textContent = `${accuracy}%`;
+  const best = getBestScore(state.difficultyKey);
+  el.statBest.textContent = best !== null ? best : '—';
+}
+
+function startTimer() {
+  stopTimer();
+  state.timerHandle = setInterval(() => {
+    if (!state.paused && !state.gameOver) {
+      state.seconds += 1;
+      el.statTime.textContent = formatTime(state.seconds);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (state.timerHandle) {
+    clearInterval(state.timerHandle);
+    state.timerHandle = null;
+  }
+}
+
+/* ---------------------------------------------------------
+   11. PAUSE / RESUME
+   --------------------------------------------------------- */
+
+function pauseGame() {
+  if (state.gameOver) return;
+  state.paused = true;
+  el.pauseOverlay.hidden = false;
+  el.pauseOverlay.style.display = 'flex';
+}
+
+function resumeGame() {
+  state.paused = false;
+  el.pauseOverlay.hidden = true;
+  el.pauseOverlay.style.display = 'none';
+}
+
+/* ---------------------------------------------------------
+   12. WIN FLOW
+   --------------------------------------------------------- */
+
+function finishGame() {
+  state.gameOver = true;
+  stopTimer();
+  sfx.win();
+
+  const isNewBest = maybeSaveBestScore(state.difficultyKey, state.score);
+
+  el.winPlayerName.textContent = state.playerName;
+  el.winScore.textContent = state.score;
+  el.winTime.textContent = formatTime(state.seconds);
+  el.winMoves.textContent = state.moves;
+  const accuracy = state.moves === 0 ? 100 : Math.round((state.correctPairs / state.moves) * 100);
+  el.winAccuracy.textContent = `${accuracy}%`;
+  el.winBestNote.hidden = !isNewBest;
+
+  el.winOverlay.hidden = false;
+  el.winOverlay.style.display = 'flex';
+  launchConfetti();
+}
+
+function closeWinOverlay() {
+  el.winOverlay.hidden = true;
+  el.winOverlay.style.display = 'none';
+  try { stopConfetti(); } catch (e) { /* never let a confetti cleanup error block navigation */ }
+}
+
+/* ---------------------------------------------------------
+   13. CONFETTI (lightweight canvas particle burst)
+   --------------------------------------------------------- */
+
+let confettiRAF = null;
+function launchConfetti() {
+  const canvas = el.confettiCanvas;
+  const panel = canvas.parentElement;
+  const rect = panel.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  const ctx = canvas.getContext('2d');
+
+  const colors = ['#8b5cf6', '#ec4899', '#fbbf24', '#2dd4bf', '#f472b6'];
+  const particles = Array.from({ length: 90 }, () => ({
+    x: canvas.width / 2,
+    y: canvas.height / 3,
+    vx: (Math.random() - 0.5) * 10,
+    vy: Math.random() * -8 - 2,
+    size: Math.random() * 6 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.3,
+    life: 0
+  }));
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      p.vy += 0.25; // gravity
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.rotSpeed;
+      p.life += 1;
+      if (p.y < canvas.height + 20 && p.life < 160) {
+        alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      }
+    });
+    if (alive) {
+      confettiRAF = requestAnimationFrame(tick);
+    }
+  }
+  tick();
+}
+
+function stopConfetti() {
+  if (confettiRAF) {
+    cancelAnimationFrame(confettiRAF);
+    confettiRAF = null;
+  }
+  const ctx = el.confettiCanvas.getContext('2d');
+  ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+}
+
+/* ---------------------------------------------------------
+   14. EVENT WIRING
+   --------------------------------------------------------- */
+
+function wireEvents() {
+  el.playNowBtn.addEventListener('click', () => { sfx.click(); startGame(); });
+  el.soundToggle.addEventListener('click', toggleSound);
+  el.soundToggleGame.addEventListener('click', toggleSound);
+  el.themeModeToggle.addEventListener('click', toggleMode);
+  el.themeModeToggleGame.addEventListener('click', toggleMode);
+
+  el.restartBtn.addEventListener('click', () => { sfx.click(); startGame(); });
+  el.changeSettingsBtn.addEventListener('click', () => { sfx.click(); goToStartScreen(); });
+  el.menuBtn.addEventListener('click', () => { sfx.click(); goToStartScreen(); });
+
+  el.pauseBtn.addEventListener('click', () => { sfx.click(); pauseGame(); });
+  el.resumeBtn.addEventListener('click', () => { sfx.click(); resumeGame(); });
+  el.pauseRestartBtn.addEventListener('click', () => { sfx.click(); resumeGame(); startGame(); });
+  el.pauseMenuBtn.addEventListener('click', () => { sfx.click(); resumeGame(); goToStartScreen(); });
+
+  el.playAgainBtn.addEventListener('click', () => { sfx.click(); closeWinOverlay(); startGame(); });
+  el.changeThemeBtn.addEventListener('click', () => { sfx.click(); closeWinOverlay(); goToStartScreen(); });
+
+  el.playerNameInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); startGame(); }
+  });
+}
+
+/* ---------------------------------------------------------
+   15. INIT
+   --------------------------------------------------------- */
+
+function init() {
+  buildThemeGrid();
+  buildDifficultyGrid();
+  wireEvents();
+  applyMode();
+  applySoundUI();
+  renderBestScoresPreview();
+  showScreen('start');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
